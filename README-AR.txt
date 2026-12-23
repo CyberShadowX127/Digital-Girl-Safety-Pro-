@@ -1,53 +1,36 @@
-# حزمة ربط VirusTotal بقسم فحص الروابط
+حزمة إضافة VirusTotal إلى قسم فحص الروابط المشبوهة
 
-## محتويات الحزمة
-- `supabase/functions/link-check/index.ts`: كود Supabase Edge Function الذي يتصل بـ VirusTotal.
-- `virustotal-integration.js`: إضافة واجهة تعرض إحصائيات الفحص ورابط التقرير.
-- هذا الملف: خطوات التركيب.
+الملفات:
+- virustotal-integration.js: واجهة مستقلة تستدعي دالة link-check وتعرض نتائج المحركات.
+- supabase/functions/link-check/index.ts: Edge Function تتصل بـ VirusTotal وتبقي مفتاحه على الخادم.
 
-## مهم قبل البدء
-هذه الحزمة تفترض أن المنصة تحتوي بالفعل على:
-1. عميل Supabase داخل `index.html`.
-2. `window.GDS_BACKEND.scanUrl(url)` ويستدعي Edge Function باسم `link-check`.
-3. حقل إدخال الرابط بالمعرّف `urlInput`.
-4. مكان عرض النتيجة بالمعرّف `urlResult`.
-5. دالة `window.analyzeUrl`.
+1) في Supabase > Edge Functions > Secrets تأكد من وجود:
+   Name: VIRUSTOTAL_API_KEY
+   Value: مفتاحك الخاص من VirusTotal
+   لا تضع هذا المفتاح في GitHub أو JavaScript.
 
-إذا اختلفت هذه الأسماء في ملفك، يجب تعديل كود الواجهة ليتوافق معها قبل النشر.
+2) حدّث الملف الموجود في GitHub بهذا المسار تحديدًا:
+   supabase/functions/link-check/index.ts
+   استخدم ملف index.ts الموجود داخل مجلدات الحزمة. لا تضعه في جذر المستودع.
+   ثم انشر/Deploy الدالة link-check في مشروع Supabase الجديد.
 
-## الخطوة 1: أضف كود Edge Function
-في مستودع GitHub أنشئ المسار:
-`supabase/functions/link-check/index.ts`
+3) افتح virustotal-integration.js واستبدل:
+   PASTE_YOUR_NEW_SUPABASE_PUBLISHABLE_KEY_HERE
+   بمفتاح Publishable الخاص بمشروع Supabase الجديد. لا تستخدم Secret key ولا مفتاح VirusTotal.
 
-الصق محتوى الملف الموجود داخل الحزمة في هذا المسار.
+4) ارفع virustotal-integration.js بجانب index.html في جذر GitHub.
 
-## الخطوة 2: أضف سر VirusTotal في Supabase
-من لوحة مشروع Supabase افتح Edge Functions ثم Secrets، وأضف:
-- Name: `VIRUSTOTAL_API_KEY`
-- Value: مفتاح API الخاص بك من VirusTotal
+5) في index.html أضف قبل </body> مباشرة وبعد سكريبتات المنصة:
+   <script type="module" src="./virustotal-integration.js"></script>
 
-لا تضع هذا المفتاح في GitHub أو في JavaScript أو في `index.html`.
+6) اختبر زر الفحص المعتاد. يجب أن يبقى التحليل المحلي ويضاف تحته تقرير VirusTotal.
+   إذا كانت الحالة queued أو in-progress فالتحليل لم يكتمل بعد؛ افتح التقرير لاحقًا.
 
-## الخطوة 3: انشر الدالة
-انشر/Deploy الدالة `link-check` في مشروع Supabase الصحيح:
-`kizxzeldgjebjdwspjkc`
-
-إذا كنت تستخدم Supabase CLI:
-`supabase functions deploy link-check`
-
-## الخطوة 4: أضف ملف الواجهة
-ارفع `virustotal-integration.js` في جذر الموقع بجانب `index.html`.
-
-ثم أضف هذا السطر في `index.html` قبل `</body>` وبعد كود المنصة الحالي:
-`<script src="./virustotal-integration.js"></script>`
-
-## الخطوة 5: اختبر
-افتح الموقع، افحص رابطًا عاديًا، وانتظر النتيجة. قد يعيد VirusTotal حالة `queued` أو `in-progress` إذا لم ينته التحليل في الوقت المحدد؛ عندها افتح التقرير وتحقق لاحقًا.
-
-## ملاحظات
-- الحزمة لا تستبدل `index.html` ولا تحذف وظائف Supabase الحالية.
-- الكود لا يعرض المفتاح السري للمتصفح.
-- فحص VirusTotal قد يخضع لحدود الاستخدام والحصة المجانية وسياسة الخدمة.
-- إرسال رابط إلى VirusTotal يعني مشاركته مع خدمة VirusTotal؛ تجنب إرسال روابط خاصة أو تحتوي رموز وصول سرية.
-- لا تعتبر نتيجة `harmless` ضمانًا مطلقًا للسلامة.
-- الدالة تسمح بطلبات CORS من المتصفح، لذلك يُنصح بإضافة rate limiting / حماية إساءة الاستخدام قبل إتاحتها على نطاق واسع.
+ملاحظات:
+- لا ترفع ZIP نفسه وتتوقع تشغيله.
+- لا تستبدل index.html كاملًا.
+- لا تنشئ Edge Function ثانية؛ حدّث الدالة link-check الحالية.
+- هذا الإصدار يفترض وجود العناصر urlInput وurlResult ودالة window.analyzeUrl في الصفحة.
+- CORS مضبوط على نطاق GitHub Pages المذكور. إذا تغير النطاق عدّل Access-Control-Allow-Origin.
+- إرسال الرابط إلى VirusTotal يشاركه مع الخدمة؛ لا تفحص روابط خاصة أو تحوي رموز وصول.
+- Harmless لا يعني ضمان السلامة. أضف rate limiting قبل إتاحة الفحص العام على نطاق واسع.
