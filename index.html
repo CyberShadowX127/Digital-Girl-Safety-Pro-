@@ -1145,6 +1145,7 @@ if(location.hash){const initial=location.hash.slice(1);if($('page-'+initial))sho
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const CFG={url:'https://lixyypvbmxodaunkyjti.supabase.co',publishableKey:'sb_publishable_taCbULgtOMEAodyMm3HoZQ_JHT8xQY1'};
+const CFG_NEW={url:'https://kizxzeldgjebjdwspjkc.supabase.co',publishableKey:'sb_publishable_9PlNURKVjL_XOo0VxXK9tA_kZTK48Wm'};
 const statusNode=()=>document.getElementById('gdsCloudStatus');
 const say=(m,ok=false)=>{const n=statusNode();if(n){n.textContent=m;n.style.color=ok?'#16845c':'#b36a19'}const old=document.getElementById('gdsLiveStatus');if(old){old.textContent=m;old.className='notice '+(ok?'good':'warn')}};
 let sb=null, uid=null, ready=false;
