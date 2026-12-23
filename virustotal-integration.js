@@ -1,7 +1,7 @@
 // Standalone VirusTotal UI integration. Load with type="module" after existing page scripts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL="https://kizxzeldgjebjdwspjkc.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="PASTE_YOUR_NEW_SUPABASE_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_9PlNURKVjL_XOo0VxXK9tA_kZTK48Wm
 
 async function installVirusTotal(){
   if(SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")){
